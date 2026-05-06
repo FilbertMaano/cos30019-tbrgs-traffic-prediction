@@ -1,0 +1,16 @@
+TBRGS — Route Export
+Generated: 29/04/2026 19:40
+Route #5 — 7 min 10 sec
+Weather: ☀️  Clear — Normal
+==================================================
+Turn-by-Turn Directions:
+
+START  Site 2825: BURKE_RD S of EASTERN_FWY
+   1.  Site 4030: BURKE_RD S of DONCASTER_RD
+   2.  Site 4034: BURKE_RD N OF WHITEHORSE_RD
+   3.  Site 4035: BURKE_RD N of MONT ALBERT_RD
+END    Site 4040: BURKE_RD N of RIVERSDALE_RD
+
+==================================================
+Total stops: 5
+Estimated time: 7 min 10 sec
