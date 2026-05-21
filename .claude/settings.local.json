@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(more)",
+      "Bash(python -c \"import os; os.makedirs\\('../data/SCATS', exist_ok=True\\); print\\('OK'\\)\")",
+      "Bash(python scripts/gen_adj_mx.py --sensor_ids_filename ../data/sensor_graph/sensor_ids.txt --distances_filename ../data/sensor_graph/distances_scats.csv --normalized_k 0.1 --output_pkl_filename ../data/sensor_graph/adj_mx.pkl)",
+      "Bash(python scripts/generate_training_data.py --output_dir ../data/SCATS --traffic_df_filename ../data/scats_traffic.h5)"
+    ]
+  }
+}
