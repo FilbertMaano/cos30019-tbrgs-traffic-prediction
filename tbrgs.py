@@ -12,7 +12,7 @@ Takes the A* search from Assignment 2A and adapts it to:
 
 Usage:
     from tbrgs import TBRGS
-    system = TBRGS("Scats_Data_October_2006.xls")
+    system = TBRGS("data/Scats Data October 2006.xls")
     routes = system.find_routes(origin=2000, destination=3002, k=5)
     for route in routes:
         print(route)
@@ -37,7 +37,7 @@ class TBRGS:
         Initialise the TBRGS with SCATS data.
 
         Args:
-            scats_filepath: path to Scats_Data_October_2006.xls
+            scats_filepath: path to data/Scats Data October 2006.xls
             flow_dict: optional dict {site_id: predicted_flow_veh_per_hour}
                        If None, uses historical averages from the dataset.
         """
@@ -284,7 +284,7 @@ class TBRGS:
 
 if __name__ == "__main__":
     import os
-    data_file = "/mnt/user-data/uploads/Scats_Data_October_2006.xls"
+    data_file = "/mnt/user-data/uploads/data/Scats Data October 2006.xls"
 
     system = TBRGS(data_file)
 

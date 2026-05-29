@@ -164,7 +164,7 @@ class SearchWorker(QThread):
                     ml_flow = get_all_site_predictions(
                         self.model, self.scaler,
                         os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                     "Scats_Data_October_2006.xls"))
+                                     "data/Scats Data October 2006.xls"))
                     # 60% ML + 40% day-of-week historical
                     for sid in flow_dict:
                         if sid in ml_flow:
@@ -1042,7 +1042,7 @@ class TBRGSApp(QMainWindow):
             self._status_sig.emit("Loading SCATS data...", "#fbbf24")
             from tbrgs import TBRGS
             f = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                             "Scats_Data_October_2006.xls")
+                             "data/Scats Data October 2006.xls")
             self.tbrgs = TBRGS(f)
             self._status_sig.emit("Loading ML model...", "#fbbf24")
             # Try to load saved CNN-LSTM model

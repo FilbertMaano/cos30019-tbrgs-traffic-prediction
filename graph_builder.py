@@ -179,7 +179,7 @@ def get_flow_for_time(df: pd.DataFrame, time_slot: int) -> dict:
 
 if __name__ == "__main__":
     print("Loading SCATS data...")
-    df = load_scats_data("/mnt/user-data/uploads/Scats_Data_October_2006.xls")
+    df = load_scats_data("/mnt/user-data/uploads/data/Scats Data October 2006.xls")
     sites = get_site_info(df)
     flow_dict = get_average_flow(df)
 
