@@ -68,7 +68,8 @@ dcrnn_train.ipynb           # notebook end-to-end
 | 7 | Train model | ✅ Done | Early stop epoch 88; best checkpoint `models/epo38.tar`; train_mae≈23, val_mae≈52.66, test_mae≈55.71 (xe/15 phút) |
 | 8 | Evaluate | ✅ Done | Test set (step-1, 40 nodes): MAE=26.48, RMSE=40.62, MAPE=23206% (inflated), R2=0.9766 — `dcrnn_evaluation_results.csv` |
 | 9 | Plot predicted vs actual | ✅ Done | `dcrnn_predictions_site970.png` — SCATS site 970, 300 bước đầu |
-| 10 | So sánh với teammate | ❌ Todo | Cần merge `dcrnn_evaluation_results.csv` + `lstm_gru/evaluation_results.csv` → comparison table |
+| 10 | So sánh với teammate | ✅ Done | `dcrnn_eval.ipynb` cells 11–13: MSE+EVS tính từ predictions, merge data1, bar chart 6 metrics → `model_comparison.csv` + `model_comparison_chart.png` |
+| 11 | Cập nhật report | ✅ Done | Xem `report_dcrnn_edits.md` — draft sẵn cho: contribution, DCRNN description, eval table, insights, conclusion |
 
 ---
 
