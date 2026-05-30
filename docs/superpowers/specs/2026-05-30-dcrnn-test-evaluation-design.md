@@ -42,7 +42,7 @@ Wrapper function that:
 2. Runs inference on full test set (uses `data['test_loader']`)
 3. Collects all predictions and ground truth, stacks into arrays
 4. Inverse-transforms both via `scaler.inverse_transform()`
-5. Flattens across all 12 steps and 40 nodes (Option A: aggregate)
+5. Extracts **step 1 predictions only** (next 15 min) across all 40 nodes — consistent with LSTM/GRU for fair comparison
 6. Calls `compute_mae`, `compute_rmse`, `compute_mape`
 7. Computes R2 score via `sklearn.metrics.r2_score`
 8. Prints results to notebook output
