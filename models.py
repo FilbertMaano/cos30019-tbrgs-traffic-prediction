@@ -39,7 +39,7 @@ from data_pipeline import prepare_data, inverse_transform
 
 # ── Config ────────────────────────────────────────────────────────────────────
 # Path to dataset — same folder as this script
-DATA_FILE  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scats_Data_October_2006.xls")
+DATA_FILE  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data/Scats Data October 2006.xls")
 MODEL_DIR  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saved_models")
 LOOK_BACK  = 12     # 3 hours of history (12 x 15min)
 EPOCHS     = 50

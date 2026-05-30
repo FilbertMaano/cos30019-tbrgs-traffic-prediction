@@ -4,7 +4,7 @@ data_pipeline.py
 Loads and preprocesses the SCATS traffic dataset for ML model training.
 
 What this does:
-1. Loads Scats_Data_October_2006.xls
+1. Loads data/Scats Data October 2006.xls
 2. Reshapes from wide format (V00-V95 columns) into a time series
 3. Creates sliding-window sequences for LSTM/GRU input
 4. Splits into train/validation/test sets
@@ -34,7 +34,7 @@ VAL_RATIO   = 0.15  # 15% validation
 TEST_RATIO  = 0.15  # 15% test
 
 # Path to dataset — same folder as this script
-DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scats_Data_October_2006.xls")
+DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data/Scats Data October 2006.xls")
 
 
 def load_and_reshape(filepath: str) -> pd.DataFrame:
@@ -106,7 +106,7 @@ def prepare_data(filepath: str = None,
     Full pipeline: load -> reshape -> normalise -> create sequences -> split.
 
     Args:
-        filepath:  path to Scats_Data_October_2006.xls (defaults to same folder)
+        filepath:  path to data/Scats Data October 2006.xls (defaults to same folder)
         look_back: sequence length (default 12 = 3 hours)
         site_id:   if given, use only this site; if None, use all sites combined
 
