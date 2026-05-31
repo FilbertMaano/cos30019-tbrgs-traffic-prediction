@@ -284,7 +284,7 @@ class TBRGS:
 
 if __name__ == "__main__":
     import os
-    data_file = "/mnt/user-data/uploads/data/Scats Data October 2006.xls"
+    data_file = "data/Scats Data October 2006.xls"
 
     system = TBRGS(data_file)
 
