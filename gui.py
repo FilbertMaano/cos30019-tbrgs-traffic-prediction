@@ -1,11 +1,6 @@
 """
-gui.py — TBRGS Desktop Application (PyQt5) — Full Featured
-- Future date/time prediction using CNN-LSTM model
-- Traffic simulation (green/orange/red roads + animated dots)
-- 5 routes in different colours, clearly distinguishable
-- All street names labelled on map
-- Time-of-day ETA multiplier
-- Threaded search, never freezes
+TBRGS — Traffic-Based Route Guidance System
+Desktop application built with PyQt5.
 Run: python3 gui.py
 """
 import sys, os, math, threading, datetime, random
@@ -14,14 +9,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
     QLabel, QPushButton, QComboBox, QScrollArea, QFrame, QGridLayout,
-    QDateTimeEdit, QSizePolicy, QTabWidget, QSplitter, QSpacerItem
+    QDateTimeEdit, QSizePolicy, QDialog
 )
 from PyQt5.QtCore import (
-    Qt, QThread, pyqtSignal, QTimer, QPointF, QRectF, QDateTime, QDate, QTime
+    Qt, QThread, pyqtSignal, QTimer, QPointF, QRectF, QDateTime, QDate, QTime, QUrl
 )
 from PyQt5.QtGui import (
     QPainter, QPainterPath, QPen, QBrush, QColor, QLinearGradient,
-    QRadialGradient, QFont, QPalette, QFontMetrics
+    QRadialGradient, QFont, QPalette, QFontMetrics, QDesktopServices
 )
 
 # ── SCATS Sites ───────────────────────────────────────────────────────────────
@@ -290,27 +285,27 @@ class MapWidget(QWidget):
 
         # ── Background ──
         if self.light_mode:
-            # Warm cream base (like Stamen Toner Lite)
-            p.fillRect(0, 0, W, H, QColor("#f5f0e8"))
+            # Clean light grey base
+            p.fillRect(0, 0, W, H, QColor("#F0F2F5"))
 
-            # Sage green park zones (decorative)
+            # Subtle green zone overlays
             for cx, cy, r, col in [
-                (W*.3, H*.4, W*.18, QColor(168,200,160,60)),
-                (W*.7, H*.6, W*.12, QColor(168,200,160,50)),
-                (W*.5, H*.2, W*.10, QColor(168,200,160,40)),
+                (W*.3, H*.4, W*.2, QColor(134,191,131,35)),
+                (W*.7, H*.6, W*.15, QColor(134,191,131,28)),
+                (W*.15, H*.2, W*.12, QColor(134,191,131,22)),
             ]:
                 g = QRadialGradient(cx, cy, r)
                 g.setColorAt(0, col); g.setColorAt(1, Qt.transparent)
                 p.fillRect(0, 0, W, H, QBrush(g))
 
-            # Subtle warm grid (cream streets)
-            p.setPen(QPen(QColor(200,185,165,80), 1))
+            # Clean light grid
+            p.setPen(QPen(QColor(180,190,200,60), 1))
             for x in range(0, W, 30): p.drawLine(x, 0, x, H)
             for y in range(0, H, 30): p.drawLine(0, y, W, y)
 
-            # Street block fill — muted stone rectangles
+            # Block fills — light blue-grey
             p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(QColor(220,210,195,30)))
+            p.setBrush(QBrush(QColor(210,218,228,25)))
             block_w, block_h = 88, 58
             for bx in range(20, W-block_w, block_w+32):
                 for by in range(20, H-block_h, block_h+32):
@@ -363,8 +358,8 @@ class MapWidget(QWidget):
                 casing = QColor(180,165,145,120)
                 p.setPen(QPen(casing, 5, Qt.SolidLine, Qt.RoundCap))
                 p.drawLine(a, b)
-                # Road surface — warm cream
-                road_surf = QColor("#e8dcc8")
+                # Road surface — clean white
+                road_surf = QColor("#FFFFFF")
                 p.setPen(QPen(road_surf, 3, Qt.SolidLine, Qt.RoundCap))
                 p.drawLine(a, b)
                 # Traffic colour overlay on top (dashed, subtle)
@@ -493,7 +488,7 @@ class MapWidget(QWidget):
             pt = self.to_xy(lat, lon)
             on_route = any(sid in r['path'] for r in self.routes)
             if self.light_mode:
-                col = QColor("#1f2328") if on_route else QColor(0,0,0,90)
+                col = QColor("#1a1a2e") if on_route else QColor(80,90,105,110)
             else:
                 col = QColor("#c9d1d9") if on_route else QColor(255,255,255,60)
             p.setPen(QPen(col))
@@ -502,8 +497,8 @@ class MapWidget(QWidget):
 
         # ── Traffic legend ──
         legend_x, legend_y = W-155, 14
-        leg_bg = QColor(255,255,255,180) if self.light_mode else QColor(0,0,0,100)
-        leg_txt = QColor("#1f2328") if self.light_mode else QColor(200,200,200,200)
+        leg_bg = QColor(255,255,255,220) if self.light_mode else QColor(0,0,0,100)
+        leg_txt = QColor("#1a1a2e") if self.light_mode else QColor(200,200,200,200)
         p.setBrush(QBrush(leg_bg))
         p.setPen(Qt.NoPen)
         p.drawRoundedRect(QRectF(legend_x-8, legend_y-4, 148, 72), 6, 6)
@@ -567,9 +562,9 @@ class MapWidget(QWidget):
             th   = fm.height() * len(lines)
             tx   = min(pt.x()+12, W-tw-16)
             ty   = max(pt.y()-10, th+10)
-            tip_bg  = QColor(255,255,255,230) if self.light_mode else QColor(10,8,30,220)
-            tip_bdr = QColor(0,0,0,30) if self.light_mode else QColor(255,255,255,40)
-            tip_txt = QColor("#1f2328") if self.light_mode else QColor("#e6edf3")
+            tip_bg  = QColor(255,255,255,245) if self.light_mode else QColor(10,8,30,220)
+            tip_bdr = QColor(99,102,241,80) if self.light_mode else QColor(255,255,255,40)
+            tip_txt = QColor("#1a1a2e") if self.light_mode else QColor("#e6edf3")
             p.setBrush(QBrush(tip_bg))
             p.setPen(QPen(tip_bdr, 1))
             p.drawRoundedRect(QRectF(tx-6, ty-th-4, tw+12, th+10), 6, 6)
@@ -580,6 +575,72 @@ class MapWidget(QWidget):
         p.end()
 
 # ── Route Card ────────────────────────────────────────────────────────────────
+class NavigationDialog(QDialog):
+    def __init__(self, origin_id, dest_id, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Start Journey")
+        self.setFixedSize(300, 240)
+        self.setModal(True)
+        self.setStyleSheet("QDialog{background:#161b22;} QLabel{color:#e6edf3;background:transparent;}")
+
+        o = SITES.get(origin_id)
+        d = SITES.get(dest_id)
+        if not o or not d:
+            return
+
+        olat, olon = o[0], o[1]
+        dlat, dlon = d[0], d[1]
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(20, 16, 20, 16)
+        lay.setSpacing(8)
+
+        title = QLabel("Start Navigation")
+        title.setFont(QFont("Arial", 13, QFont.Bold))
+        title.setAlignment(Qt.AlignCenter)
+        lay.addWidget(title)
+
+        sub = QLabel(f"{o[2].split('/')[0].strip()}  →  {d[2].split('/')[0].strip()}")
+        sub.setAlignment(Qt.AlignCenter)
+        sub.setWordWrap(True)
+        sub.setStyleSheet("color:#7d8590; font-size:10px;")
+        lay.addWidget(sub)
+        lay.addSpacing(4)
+
+        self._status_lbl = title
+
+        def open_url(url):
+            QDesktopServices.openUrl(QUrl(url))
+            self._status_lbl.setText("Opening navigation app...")
+
+        gmaps = f"https://www.google.com/maps/dir/?api=1&origin={olat},{olon}&destination={dlat},{dlon}&travelmode=driving"
+        btn_gm = QPushButton("Google Maps")
+        btn_gm.setFixedHeight(40)
+        btn_gm.setStyleSheet("QPushButton{background:#1A73E8;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;}QPushButton:hover{background:#1967D2;}")
+        btn_gm.clicked.connect(lambda: open_url(gmaps))
+        lay.addWidget(btn_gm)
+
+        apple = f"http://maps.apple.com/?saddr={olat},{olon}&daddr={dlat},{dlon}&dirflg=d"
+        btn_am = QPushButton("Apple Maps")
+        btn_am.setFixedHeight(40)
+        btn_am.setStyleSheet("QPushButton{background:#2d333b;color:#e6edf3;border:1px solid #444c56;border-radius:8px;font-size:12px;font-weight:700;}QPushButton:hover{background:#373e47;}")
+        btn_am.clicked.connect(lambda: open_url(apple))
+        lay.addWidget(btn_am)
+
+        waze = f"https://waze.com/ul?ll={dlat},{dlon}&navigate=yes&zoom=17"
+        btn_wz = QPushButton("Waze")
+        btn_wz.setFixedHeight(40)
+        btn_wz.setStyleSheet("QPushButton{background:#33CCFF;color:#0d1117;border:none;border-radius:8px;font-size:12px;font-weight:700;}QPushButton:hover{background:#00B8E6;}")
+        btn_wz.clicked.connect(lambda: open_url(waze))
+        lay.addWidget(btn_wz)
+
+        btn_close = QPushButton("Close")
+        btn_close.setFixedHeight(28)
+        btn_close.setStyleSheet("QPushButton{background:transparent;color:#7d8590;border:none;font-size:11px;}QPushButton:hover{color:#c9d1d9;}")
+        btn_close.clicked.connect(self.accept)
+        lay.addWidget(btn_close)
+
+
 class RouteCard(QFrame):
     selected = pyqtSignal(int)
 
@@ -648,7 +709,29 @@ class RouteCard(QFrame):
             lay.addWidget(from_l)
             lay.addWidget(to_l)
 
+        sep = QFrame()
+        sep.setFrameShape(QFrame.HLine)
+        sep.setStyleSheet("background:rgba(255,255,255,0.06);max-height:1px;")
+        lay.addWidget(sep)
+
+        nav_btn = QPushButton("Start Journey")
+        nav_btn.setFixedHeight(28)
+        nav_btn.setStyleSheet(
+            "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
+            "stop:0 #2563EB,stop:1 #059669);color:white;border:none;"
+            "border-radius:6px;font-size:11px;font-weight:700;}"
+            "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
+            "stop:0 #3B82F6,stop:1 #10B981);}")
+        nav_btn.setProperty("origin_id", route['path'][0] if route.get('path') else 0)
+        nav_btn.setProperty("dest_id",   route['path'][-1] if route.get('path') else 0)
+        nav_btn.clicked.connect(self._on_start_journey)
+        lay.addWidget(nav_btn)
         self._update_style()
+
+    def _on_start_journey(self):
+        btn = self.sender()
+        dlg = NavigationDialog(btn.property("origin_id"), btn.property("dest_id"), self)
+        dlg.exec_()
 
     def _update_style(self):
         c = self.color
@@ -701,6 +784,7 @@ class TBRGSApp(QMainWindow):
         self.worker  = None
         self.ml_model  = None
         self.ml_scaler = None
+        self._models   = {}
         self._light_mode = False
         self.setWindowTitle("TBRGS — Traffic-Based Route Guidance System")
         self.setMinimumSize(1200, 750)
@@ -723,16 +807,16 @@ class TBRGSApp(QMainWindow):
     )
 
     LIGHT_SS = (
-        "QMainWindow,QWidget{background:#f5f0e8;color:#3d3530;font-family:Arial;}"
+        "QMainWindow,QWidget{background:#F0F2F5;color:#1a1a2e;font-family:Arial;}"
         "QScrollArea{border:none;background:transparent;}"
-        "QScrollBar:vertical{background:#e8e0d0;width:5px;border-radius:2px;}"
-        "QScrollBar::handle:vertical{background:#b8a898;border-radius:2px;min-height:20px;}"
+        "QScrollBar:vertical{background:#E2E5EA;width:5px;border-radius:2px;}"
+        "QScrollBar::handle:vertical{background:#B0B8C4;border-radius:2px;min-height:20px;}"
         "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;}"
-        "QLabel{background:transparent;color:#3d3530;}"
+        "QLabel{background:transparent;color:#1a1a2e;}"
         "QFrame{background:transparent;}"
-        "QDateTimeEdit{background:#ede7db;color:#3d3530;border:1px solid #c4b8a8;"
+        "QDateTimeEdit{background:#FFFFFF;color:#1a1a2e;border:1px solid #D1D9E0;"
         "border-radius:8px;padding:6px 10px;font-size:12px;}"
-        "QComboBox{background:#ede7db;color:#3d3530;border:1px solid #c4b8a8;"
+        "QComboBox{background:#FFFFFF;color:#1a1a2e;border:1px solid #D1D9E0;"
         "border-radius:8px;padding:8px 12px;font-size:13px;}"
         "QComboBox::drop-down{border:none;width:20px;}"
         "QComboBox QAbstractItemView{background:#ede7db;color:#3d3530;"
@@ -859,9 +943,12 @@ class TBRGSApp(QMainWindow):
 
         sl.addStretch()
 
-        # ML model status
-        self._ml_lbl = self._lbl("ML Model: Loading...",9,"#7d8590")
-        sl.addWidget(self._ml_lbl)
+        # ML model selector
+        sl.addWidget(self._lbl("ML MODEL", 9, "#7d8590"))
+        self._model_combo = QComboBox()
+        self._model_combo.addItem("Loading models...")
+        self._model_combo.setEnabled(False)
+        sl.addWidget(self._model_combo)
 
         # Weather selector
         sl.addWidget(self._div())
@@ -1044,22 +1131,35 @@ class TBRGSApp(QMainWindow):
             f = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                              "data/Scats Data October 2006.xls")
             self.tbrgs = TBRGS(f)
-            self._status_sig.emit("Loading ML model...", "#fbbf24")
-            # Try to load saved CNN-LSTM model
+            self._status_sig.emit("Loading ML models...", "#fbbf24")
             try:
                 from tensorflow.keras.models import load_model
-                import pickle
-                model_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                         "saved_models")
-                mp = os.path.join(model_dir, "CNN-LSTM.keras")
-                sp = os.path.join(model_dir, "scaler.pkl")
+                import pickle, joblib
+                base = os.path.dirname(os.path.abspath(__file__))
+                # CNN-LSTM
+                mp = os.path.join(base, "saved_models", "CNN-LSTM.keras")
+                sp = os.path.join(base, "saved_models", "scaler.pkl")
                 if os.path.exists(mp) and os.path.exists(sp):
-                    self.ml_model = load_model(mp)
-                    with open(sp,"rb") as fh:
-                        self.ml_scaler = pickle.load(fh)
-                    self._status_sig.emit("ML: CNN-LSTM loaded ✓", "#34d399")
-                else:
-                    self._status_sig.emit("ML: using historical avg", "#fbbf24")
+                    m = load_model(mp)
+                    s = pickle.load(open(sp, "rb"))
+                    self._models["CNN-LSTM"] = {"model": m, "scaler": s}
+                    self.ml_model  = m
+                    self.ml_scaler = s
+                # LSTM (Aldrin)
+                lp = os.path.join(base, "lstm_gru", "models", "data1", "LSTM_best.keras")
+                ls = os.path.join(base, "lstm_gru", "scalers", "data1_scaler.joblib")
+                if os.path.exists(lp) and os.path.exists(ls):
+                    self._models["LSTM"] = {"model": load_model(lp), "scaler": joblib.load(ls)}
+                # GRU (Aldrin)
+                gp = os.path.join(base, "lstm_gru", "models", "data1", "GRU_best.keras")
+                gs = os.path.join(base, "lstm_gru", "scalers", "data1_scaler.joblib")
+                if os.path.exists(gp) and os.path.exists(gs):
+                    self._models["GRU"] = {"model": load_model(gp), "scaler": joblib.load(gs)}
+                names = ", ".join(self._models.keys()) or "none"
+                self._status_sig.emit(f"Models loaded: {names}", "#34d399")
+            except Exception as me:
+                print(f"Model load warning: {me}")
+                self._status_sig.emit("Using historical averages", "#fbbf24")
             except Exception as e:
                 self._status_sig.emit(f"ML: historical avg (no model)", "#fbbf24")
             self._sys_ready.emit()
@@ -1075,8 +1175,13 @@ class TBRGSApp(QMainWindow):
         if 2000 in ids: self.orig_cb.setCurrentIndex(ids.index(2000))
         if 3002 in ids: self.dest_cb.setCurrentIndex(ids.index(3002))
         self.search_btn.setEnabled(True)
-        ml_txt = "CNN-LSTM ✓" if self.ml_model else "Historical Avg"
-        self._ml_lbl.setText(f"ML Model: {ml_txt}")
+        self._model_combo.clear()
+        self._model_combo.addItem("Historical Average (no ML)")
+        for name in self._models:
+            self._model_combo.addItem(name)
+        if self._models:
+            self._model_combo.setCurrentIndex(1)
+        self._model_combo.setEnabled(True)
         self._set_status("✓ System ready", "#34d399")
 
     def _set_status(self, msg, col="#7d8590"):
@@ -1142,9 +1247,15 @@ class TBRGSApp(QMainWindow):
             f"Using {day_name} traffic pattern from Oct 2006 at {dt.toString('hh:mm')}",
             "#fbbf24")
 
+        sel = self._model_combo.currentText()
+        sel_model = None
+        sel_scaler = None
+        if sel in self._models:
+            sel_model  = self._models[sel]["model"]
+            sel_scaler = self._models[sel]["scaler"]
         self.worker = SearchWorker(
             self.tbrgs, origin, dest, slot, self._k, hour, day_name,
-            self.ml_model, self.ml_scaler)
+            sel_model, sel_scaler)
         self.worker.done.connect(self._on_done)
         self.worker.error.connect(self._on_err)
         self.worker.start()
@@ -1219,11 +1330,11 @@ class TBRGSApp(QMainWindow):
 
             self.setStyleSheet(self.LIGHT_SS if L else self.DARK_SS)
 
-            sb = "background:#ede7db;border-right:1px solid #c4b8a8;" if L else "background:#161b22;border-right:1px solid #30363d;"
-            rp = "background:#ede7db;border-left:1px solid #c4b8a8;" if L else "background:#161b22;border-left:1px solid #30363d;"
-            rh = "background:#e0d8cc;border-bottom:1px solid #c4b8a8;" if L else "background:#1c2128;border-bottom:1px solid #30363d;"
-            br = "background:#ede7db;border-top:1px solid #c4b8a8;" if L else "background:#161b22;border-top:1px solid #30363d;"
-            mc = "background:#f5f0e8;" if L else "background:#0d1117;"
+            sb = "background:#FFFFFF;border-right:1px solid #D1D9E0;" if L else "background:#161b22;border-right:1px solid #30363d;"
+            rp = "background:#FFFFFF;border-left:1px solid #D1D9E0;" if L else "background:#161b22;border-left:1px solid #30363d;"
+            rh = "background:#F5F7FA;border-bottom:1px solid #D1D9E0;" if L else "background:#1c2128;border-bottom:1px solid #30363d;"
+            br = "background:#F5F7FA;border-top:1px solid #D1D9E0;" if L else "background:#161b22;border-top:1px solid #30363d;"
+            mc = "background:#F0F2F5;" if L else "background:#0d1117;"
 
             try: self.centralWidget().layout().itemAt(0).widget().setStyleSheet(sb)
             except: pass
@@ -1243,15 +1354,15 @@ class TBRGSApp(QMainWindow):
 
             self.search_btn.setStyleSheet("QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #8b5cf6,stop:1 #3b82f6);color:white;border:none;border-radius:10px;font-size:14px;font-weight:700;}QPushButton:hover{filter:brightness(1.1);}QPushButton:disabled{background:#c4b8a8 if L else #30363d;color:#8a7a6a;}")
 
-            ps = ("QPushButton{background:#ede7db;color:#6b6358;border:1px solid #c4b8a8;border-radius:7px;font-size:9px;}QPushButton:checked{background:rgba(139,92,246,0.2);border-color:#8b5cf6;color:#5b3fcc;}" if L else
+            ps = ("QPushButton{background:#F0F2F5;color:#4A5568;border:1px solid #D1D9E0;border-radius:7px;font-size:9px;}QPushButton:checked{background:rgba(99,102,241,0.15);border-color:#6366f1;color:#4338CA;}QPushButton:hover{border-color:#A0AEC0;}" if L else
                   "QPushButton{background:rgba(255,255,255,0.05);color:#c9d1d9;border:1px solid #30363d;border-radius:7px;font-size:9px;}QPushButton:checked{background:rgba(139,92,246,0.2);border-color:#8b5cf6;color:#e6edf3;}")
             for btn in getattr(self,'_time_btns',[]): btn.setStyleSheet(ps)
 
-            ks = ("QPushButton{background:#ede7db;color:#8a7a6a;border:1px solid #c4b8a8;border-radius:8px;font-size:13px;font-weight:700;}QPushButton:checked{background:rgba(139,92,246,0.2);border-color:#8b5cf6;color:#5b3fcc;}" if L else
+            ks = ("QPushButton{background:#F0F2F5;color:#4A5568;border:1px solid #D1D9E0;border-radius:8px;font-size:13px;font-weight:700;}QPushButton:checked{background:rgba(99,102,241,0.15);border-color:#6366f1;color:#4338CA;}QPushButton:hover{border-color:#A0AEC0;}" if L else
                   "QPushButton{background:rgba(255,255,255,0.05);color:#7d8590;border:1px solid #30363d;border-radius:8px;font-size:13px;font-weight:700;}QPushButton:checked{background:rgba(139,92,246,0.15);border-color:#8b5cf6;color:#a78bfa;}")
             for btn in getattr(self,'_k_btns',[]): btn.setStyleSheet(ks)
 
-            us = ("QPushButton{background:#ede7db;color:#6b6358;border:1px solid #c4b8a8;border-radius:8px;font-size:11px;}QPushButton:hover{border-color:#8b7a6a;}" if L else
+            us = ("QPushButton{background:#F0F2F5;color:#4A5568;border:1px solid #D1D9E0;border-radius:8px;font-size:11px;}QPushButton:hover{border-color:#A0AEC0;color:#1a1a2e;}" if L else
                   "QPushButton{background:rgba(255,255,255,0.05);color:#7d8590;border:1px solid #30363d;border-radius:8px;font-size:11px;}QPushButton:hover{border-color:#484f58;}")
             if hasattr(self,'_heatmap_btn'): self._heatmap_btn.setStyleSheet(us)
             if hasattr(self,'_export_btn'):  self._export_btn.setStyleSheet(us)
@@ -1260,7 +1371,7 @@ class TBRGSApp(QMainWindow):
                 sw = self.centralWidget().layout().itemAt(0).widget()
                 for btn in sw.findChildren(QPushButton):
                     if "SWAP" in btn.text():
-                        btn.setStyleSheet("QPushButton{background:transparent;color:#8b5cf6;border:1px dashed %s;border-radius:8px;padding:7px;font-size:11px;}QPushButton:hover{border-color:#8b5cf6;}" % ("#c4b8a8" if L else "#30363d"))
+                        btn.setStyleSheet("QPushButton{background:transparent;color:#6366f1;border:1px dashed %s;border-radius:8px;padding:7px;font-size:11px;}QPushButton:hover{border-color:#6366f1;background:rgba(99,102,241,0.06);}" % ("#C7D2FE" if L else "#30363d"))
                         break
             except: pass
 
