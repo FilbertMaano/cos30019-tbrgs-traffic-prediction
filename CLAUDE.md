@@ -66,9 +66,10 @@ dcrnn_train.ipynb           # notebook end-to-end
 | 5 | Generate train/val/test.npz | ✅ Done | 2067/295/591 samples (70/10/20), shape (N,12,40,2) |
 | 6 | Tạo `dcrnn_scats.yaml` | ✅ Done | `DCRNN_PyTorch/data/model/dcrnn_scats.yaml`; num_nodes=40, dataset_dir=../data/SCATS |
 | 7 | Train model | ✅ Done | Early stop epoch 88; best checkpoint `models/epo38.tar`; train_mae≈23, val_mae≈52.66, test_mae≈55.71 (xe/15 phút) |
-| 8 | Evaluate | ⚠️ Partial | MAE đã có từ training log (val=52.66, test=55.71); còn cần RMSE + MAPE trên best checkpoint |
-| 9 | Plot predicted vs actual | ❌ Todo | 1 site đại diện |
-| 10 | So sánh với teammate | ❌ Todo | DCRNN vs LSTM/GRU |
+| 8 | Evaluate | ✅ Done | Test set (step-1, 40 nodes): MAE=26.48, RMSE=40.62, MAPE=23206% (inflated), R2=0.9766 — `dcrnn_evaluation_results.csv` |
+| 9 | Plot predicted vs actual | ✅ Done | `dcrnn_predictions_site970.png` — SCATS site 970, 300 bước đầu |
+| 10 | So sánh với teammate | ✅ Done | `dcrnn_eval.ipynb` cells 11–13: MSE+EVS tính từ predictions, merge data1, bar chart 6 metrics → `model_comparison.csv` + `model_comparison_chart.png` |
+| 11 | Cập nhật report | ✅ Done | Xem `report_dcrnn_edits.md` — draft sẵn cho: contribution, DCRNN description, eval table, insights, conclusion |
 
 ---
 
@@ -87,7 +88,9 @@ Split mặc định theo library: **70% train / 10% val / 20% test** (time-based
 - **Site 4266**: `site_coords.csv` có tọa độ sai `(0.0, 0.0)` — khi build `distances_scats.csv` dùng tọa độ đúng `(-37.825297, 145.043447)` lấy từ `gui.py`
 - Model weights không commit vào git (`*.pt`, `*.pkl` trong `.gitignore`)
 - `eda.ipynb` giữ nguyên Steps 1–5, bỏ Steps 6–8 (sliding window pipeline cũ)
-- DCRNN multi-step (12 bước) vs teammate single-step — cần thống nhất cách compare trước khi viết report
+- **So sánh step-1** (fair comparison): DCRNN MAE=26.48 / RMSE=40.62 / R2=0.9766 thắng LSTM (29.46/45.81/0.9709) và GRU (29.50/45.70/0.9710)
+- **MAPE bị inflate** (~23000%) do traffic gần 0 lúc 3h sáng — dùng MAE/RMSE/R2 để compare, note MAPE trong report
+- DCRNN multi-step (12 bước) vs teammate single-step — đã giải quyết bằng cách lấy step-1 của DCRNN để so sánh công bằng
 
 ---
 
